@@ -1,0 +1,51 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Nuevo lote</h1>
+    <a mat-button routerLink="/inventario/lotes">Volver</a>
+  </div>
+
+  <app-error-message *ngIf="error" [message]="error"></app-error-message>
+
+  <mat-card class="panel">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Producto</mat-label>
+        <mat-select formControlName="id_producto">
+          <mat-option *ngFor="let p of productos" [value]="p.id_producto">{{ p.nombre }}</mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('id_producto')?.hasError('required')">Campo requerido</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Sucursal</mat-label>
+        <mat-select formControlName="id_sucursal">
+          <mat-option *ngFor="let s of sucursales" [value]="s.id_sucursal">{{ s.nombre }}</mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('id_sucursal')?.hasError('required')">Campo requerido</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cantidad</mat-label>
+        <input matInput type="number" formControlName="cantidad">
+        <mat-error *ngIf="form.get('cantidad')?.hasError('required')">Campo requerido</mat-error>
+        <mat-error *ngIf="form.get('cantidad')?.hasError('min')">Debe ser mayor a 0</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Costo unitario (opcional)</mat-label>
+        <input matInput type="number" formControlName="costo_unitario">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Precio venta (opcional)</mat-label>
+        <input matInput type="number" formControlName="precio_venta">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Referencia (opcional)</mat-label>
+        <input matInput formControlName="referencia">
+      </mat-form-field>
+      <div class="form-actions">
+        <a mat-button routerLink="/inventario/lotes">Cancelar</a>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving">
+          {{ saving ? 'Guardando...' : 'Crear lote' }}
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</section>

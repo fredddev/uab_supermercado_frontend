@@ -1,0 +1,114 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Reportes</p>
+      <h1>Reporte de ingresos</h1>
+    </div>
+    <div class="header-actions">
+      <a mat-button routerLink="/ventas/ventas">Volver a ventas</a>
+    </div>
+  </div>
+
+  <mat-card class="panel">
+    <form [formGroup]="form" (ngSubmit)="loadReport()" class="form">
+      <div class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo</mat-label>
+          <mat-select formControlName="tipo">
+            <mat-option value="dia">Dia especifico</mat-option>
+            <mat-option value="rango">Rango de fechas</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field *ngIf="form.get('tipo')?.value === 'dia'" appearance="outline">
+          <mat-label>Fecha</mat-label>
+          <input matInput type="date" formControlName="fecha">
+        </mat-form-field>
+        <ng-container *ngIf="form.get('tipo')?.value === 'rango'">
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha desde</mat-label>
+            <input matInput type="date" formControlName="fecha_desde">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha hasta</mat-label>
+            <input matInput type="date" formControlName="fecha_hasta">
+          </mat-form-field>
+        </ng-container>
+        <mat-form-field appearance="outline">
+          <mat-label>Sucursal</mat-label>
+          <mat-select formControlName="id_sucursal">
+            <mat-option value="">Todas</mat-option>
+            <mat-option *ngFor="let s of sucursales" [value]="s.id_sucursal">{{ s.nombre }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="submit">
+          <mat-icon>search</mat-icon>
+          Generar
+        </button>
+        <button mat-stroked-button type="button" (click)="downloadPdf()" [disabled]="!report">
+          <mat-icon>picture_as_pdf</mat-icon>
+          PDF
+        </button>
+      </div>
+    </form>
+  </mat-card>
+
+  <app-error-message *ngIf="error" [message]="error"></app-error-message>
+  <app-loading *ngIf="loading"></app-loading>
+
+  <ng-container *ngIf="report">
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-icon>point_of_sale</mat-icon>
+        <strong>{{ report.total_ventas }}</strong>
+        <span>Total ventas</span>
+      </mat-card>
+      <mat-card class="stat-card">
+        <mat-icon>payments</mat-icon>
+        <strong>Bs {{ report.total_ingresos | number:'1.2-2' }}</strong>
+        <span>Ingresos totales</span>
+      </mat-card>
+      <mat-card class="stat-card">
+        <mat-icon>money_off</mat-icon>
+        <strong>Bs {{ report.total_descuentos | number:'1.2-2' }}</strong>
+        <span>Descuentos</span>
+      </mat-card>
+      <mat-card class="stat-card">
+        <mat-icon>receipt_long</mat-icon>
+        <strong>{{ report.ventas_contado }} / {{ report.ventas_credito }}</strong>
+        <span>Contado / Credito</span>
+      </mat-card>
+    </div>
+
+    <mat-card *ngIf="sucursalEntries.length" class="table-card">
+      <h2>Por sucursal</h2>
+      <table>
+        <thead><tr><th>Sucursal</th><th>Ventas</th><th>Ingresos</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of sucursalEntries">
+            <td>{{ s.nombre }}</td>
+            <td>{{ s.cantidad }}</td>
+            <td>Bs {{ s.total | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </mat-card>
+
+    <mat-card *ngIf="report.ventas?.length" class="table-card">
+      <h2>Ventas del periodo</h2>
+      <table>
+        <thead><tr><th>#</th><th>Factura</th><th>Fecha</th><th>Sucursal</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let v of report.ventas">
+            <td>{{ v.id_venta }}</td>
+            <td>{{ v.numero_factura || '-' }}</td>
+            <td>{{ v.fecha_venta | date }}</td>
+            <td>{{ v.sucursal_nombre }}</td>
+            <td>Bs {{ v.total | number:'1.2-2' }}</td>
+            <td>{{ v.tipo_pago }}</td>
+            <td>{{ v.estado }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </mat-card>
+  </ng-container>
+</section>

@@ -6,6 +6,18 @@
     </div>
     <div class="header-actions">
       <a mat-button routerLink="/ventas/ventas">Volver</a>
+      <a *ngIf="!isEdit" mat-stroked-button color="primary" (click)="downloadPdf()">
+        <mat-icon>picture_as_pdf</mat-icon>
+        Factura PDF
+      </a>
+      <a *ngIf="!isEdit && factura" mat-stroked-button [routerLink]="['/ventas/facturas']">
+        <mat-icon>receipt</mat-icon>
+        Ver factura
+      </a>
+      <a *ngIf="!isEdit && venta?.id_cliente" mat-stroked-button [routerLink]="['/ventas/clientes', venta.id_cliente, 'fidelizacion']">
+        <mat-icon>insights</mat-icon>
+        Fidelización
+      </a>
       <a *ngIf="!isEdit" mat-flat-button color="primary" [routerLink]="['/ventas/ventas', idVenta, 'editar']">
         <mat-icon>edit</mat-icon>
         Editar
@@ -15,6 +27,21 @@
 
   <app-error-message *ngIf="error" [message]="error"></app-error-message>
   <app-loading *ngIf="loading"></app-loading>
+
+  <ng-container *ngIf="!loading && factura">
+    <mat-card class="panel factura-info">
+      <h2><mat-icon>receipt</mat-icon> Factura {{ factura.numero_factura }}</h2>
+      <div class="factura-grid">
+        <span><strong>NIT:</strong> {{ factura.nit_cliente }}</span>
+        <span><strong>Razon social:</strong> {{ factura.razon_social_cliente }}</span>
+        <span><strong>Emision:</strong> {{ factura.fecha_emision | date }}</span>
+        <span><strong>Subtotal:</strong> Bs {{ factura.subtotal | number:'1.2-2' }}</span>
+        <span><strong>IVA (13%):</strong> Bs {{ factura.impuesto | number:'1.2-2' }}</span>
+        <span><strong>Total:</strong> Bs {{ factura.total | number:'1.2-2' }}</span>
+        <span><strong>Estado:</strong> {{ factura.estado }}</span>
+      </div>
+    </mat-card>
+  </ng-container>
 
   <mat-card *ngIf="!loading" class="panel">
     <form [formGroup]="form" (ngSubmit)="submit()" class="form">

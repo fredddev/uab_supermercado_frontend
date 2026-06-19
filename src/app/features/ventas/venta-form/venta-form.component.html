@@ -1,30 +1,56 @@
 <section class="page">
   <div class="page-header"><h1>Nueva venta</h1><a mat-button routerLink="/ventas/ventas">Volver</a></div>
   <app-error-message *ngIf="error" [message]="error"></app-error-message>
-  <mat-card class="panel">
-    <form [formGroup]="form" (ngSubmit)="submit()" class="form">
-      <div class="grid">
-        <mat-form-field appearance="outline"><mat-label>Cliente</mat-label><mat-select formControlName="id_cliente"><mat-option value="">Sin cliente</mat-option><mat-option *ngFor="let item of clientes" [value]="item.id_cliente">{{ item.nombres }} {{ item.apellidos }}</mat-option></mat-select><mat-error>Cliente requerido para credito</mat-error></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Sucursal</mat-label><mat-select formControlName="id_sucursal"><mat-option *ngFor="let item of sucursales" [value]="item.id_sucursal">{{ item.nombre }}</mat-option></mat-select></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Usuario</mat-label><mat-select formControlName="id_usuario"><mat-option *ngFor="let item of usuarios" [value]="item.id_usuario">{{ item.username }}</mat-option></mat-select></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Fecha</mat-label><input matInput type="date" formControlName="fecha_venta"></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Tipo pago</mat-label><mat-select formControlName="tipo_pago"><mat-option value="CONTADO">CONTADO</mat-option><mat-option value="CREDITO">CREDITO</mat-option></mat-select></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Descuento</mat-label><input matInput type="number" formControlName="descuento"></mat-form-field>
-        <mat-checkbox formControlName="generar_factura">Generar factura desde la venta</mat-checkbox>
-      </div>
-      <h2>Productos</h2>
-      <div formArrayName="detalles" class="detalles">
-        <div *ngFor="let detalle of detalles.controls; let i = index" [formGroupName]="i" class="detalle-row">
-          <mat-form-field appearance="outline"><mat-label>Producto</mat-label><mat-select formControlName="id_producto"><mat-option *ngFor="let item of productos" [value]="item.id_producto">{{ item.nombre }}</mat-option></mat-select></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Cantidad</mat-label><input matInput type="number" formControlName="cantidad"></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Precio venta</mat-label><input matInput type="number" formControlName="precio_venta"></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Subtotal</mat-label><input matInput type="number" formControlName="subtotal"></mat-form-field>
-          <button mat-icon-button color="warn" type="button" (click)="removeDetalle(i)" [disabled]="detalles.length === 1"><mat-icon>delete</mat-icon></button>
+
+  <ng-container *ngIf="!createdSale; else success">
+    <mat-card class="panel">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+        <div class="grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Cliente</mat-label>
+            <mat-select formControlName="id_cliente" (selectionChange)="onClienteChange($event.value)">
+              <mat-option value="">Consumidor Final</mat-option>
+              <mat-option *ngFor="let item of clientes" [value]="item.id_cliente">{{ item.nombres }} {{ item.apellidos }}</mat-option>
+            </mat-select>
+            <mat-error>Cliente requerido para credito</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Sucursal</mat-label><mat-select formControlName="id_sucursal"><mat-option *ngFor="let item of sucursales" [value]="item.id_sucursal">{{ item.nombre }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Usuario</mat-label><mat-select formControlName="id_usuario"><mat-option *ngFor="let item of usuarios" [value]="item.id_usuario">{{ item.username }}</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Tipo pago</mat-label><mat-select formControlName="tipo_pago"><mat-option value="CONTADO">CONTADO</mat-option><mat-option value="CREDITO">CREDITO</mat-option></mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Descuento</mat-label><input matInput type="number" formControlName="descuento"></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>NIT</mat-label><input matInput formControlName="nit_cliente"></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Razon social</mat-label><input matInput formControlName="razon_social_cliente"></mat-form-field>
         </div>
+        <h2>Productos</h2>
+        <div formArrayName="carrito" class="detalles">
+          <div *ngFor="let detalle of carrito.controls; let i = index" [formGroupName]="i" class="detalle-row">
+            <mat-form-field appearance="outline"><mat-label>Producto</mat-label><mat-select formControlName="id_producto"><mat-option *ngFor="let item of productos" [value]="item.id_producto">{{ item.nombre }}</mat-option></mat-select></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Cantidad</mat-label><input matInput type="number" formControlName="cantidad"></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>P.Unitario</mat-label><input matInput type="number" formControlName="precio_unitario"></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Subtotal</mat-label><input matInput type="number" formControlName="subtotal"></mat-form-field>
+            <button mat-icon-button color="warn" type="button" (click)="removeDetalle(i)" [disabled]="carrito.length === 1"><mat-icon>delete</mat-icon></button>
+          </div>
+        </div>
+        <button mat-stroked-button type="button" (click)="addDetalle()"><mat-icon>add</mat-icon>Agregar producto</button>
+        <div class="total"><span>Subtotal: {{ subtotal | number:'1.2-2' }}</span><strong>Total: {{ total | number:'1.2-2' }}</strong></div>
+        <div class="actions"><button mat-flat-button color="primary" type="submit" [disabled]="saving">{{ saving ? 'Guardando...' : 'Registrar venta' }}</button></div>
+      </form>
+    </mat-card>
+  </ng-container>
+
+  <ng-template #success>
+    <mat-card class="panel success-card">
+      <mat-icon class="success-icon">check_circle</mat-icon>
+      <h2>Venta registrada exitosamente</h2>
+      <p>Factura: <strong>{{ createdSale?.numero_factura }}</strong></p>
+      <div class="actions">
+        <button mat-flat-button color="primary" (click)="downloadPdf()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          Ver factura PDF
+        </button>
+        <a mat-stroked-button [routerLink]="['/ventas/ventas', createdSale?.id_venta]">Ver detalle de venta</a>
+        <a mat-button routerLink="/ventas/ventas">Ir al listado</a>
       </div>
-      <button mat-stroked-button type="button" (click)="addDetalle()"><mat-icon>add</mat-icon>Agregar producto</button>
-      <div class="total"><span>Subtotal: {{ subtotal | number:'1.2-2' }}</span><strong>Total: {{ total | number:'1.2-2' }}</strong></div>
-      <div class="actions"><button mat-flat-button color="primary" type="submit" [disabled]="saving">{{ saving ? 'Guardando...' : 'Registrar venta' }}</button></div>
-    </form>
-  </mat-card>
+    </mat-card>
+  </ng-template>
 </section>

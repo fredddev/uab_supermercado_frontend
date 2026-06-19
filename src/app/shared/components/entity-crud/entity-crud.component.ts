@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -10,6 +10,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule, MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { EntityApiService } from '../../../core/services/entity-api.service';
@@ -17,15 +18,18 @@ import { ENTITY_CONFIGS, FEATURE_ENTITIES, EntityConfig, EntityField } from '../
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { ErrorMessageComponent } from '../error-message/error-message.component';
 import { LoadingComponent } from '../loading/loading.component';
+import { Pagination } from '../../../core/models/supermercado.models';
 
 @Component({
   selector: 'app-entity-crud',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, MatButtonModule, MatCardModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, MatTableModule, ErrorMessageComponent, LoadingComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive, MatButtonModule, MatCardModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule, MatPaginatorModule, MatSelectModule, MatTableModule, ErrorMessageComponent, LoadingComponent],
   templateUrl: './entity-crud.component.html',
   styleUrl: './entity-crud.component.scss'
 })
 export class EntityCrudComponent implements OnInit {
+  @ViewChild(MatPaginator) paginator?: MatPaginator;
+
   config!: EntityConfig;
   mode: 'list' | 'new' | 'edit' | 'detail' = 'list';
   rows: any[] = [];
@@ -36,6 +40,9 @@ export class EntityCrudComponent implements OnInit {
   error = '';
   id?: string;
   relationOptions: Record<string, any[]> = {};
+  totalCount = 0;
+  pageIndex = 0;
+  pageSize = 20;
 
   constructor(
     private route: ActivatedRoute,
@@ -73,13 +80,21 @@ export class EntityCrudComponent implements OnInit {
   }
 
   loadList(): void {
-    this.api.list(this.config.key).subscribe({
-      next: (rows) => {
-        this.rows = rows || [];
+    this.api.getPaged(this.config.key, this.pageIndex + 1, this.pageSize).subscribe({
+      next: (result) => {
+        this.rows = result.data || [];
+        this.totalCount = result.pagination?.count || this.rows.length;
         this.loading = false;
       },
       error: (error) => this.fail(error)
     });
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.loading = true;
+    this.loadList();
   }
 
   buildForm(): void {
@@ -125,9 +140,13 @@ export class EntityCrudComponent implements OnInit {
       return;
     }
     this.saving = true;
+    const payload = { ...this.form.getRawValue() };
+    if (this.config.key === 'clientes' && 'estado' in payload) {
+      payload.estado = payload.estado === 'ACTIVO';
+    }
     const request = this.mode === 'edit'
-      ? this.api.update(this.config.key, this.id!, this.form.getRawValue())
-      : this.api.create(this.config.key, this.form.getRawValue());
+      ? this.api.update(this.config.key, this.id!, payload)
+      : this.api.create(this.config.key, payload);
 
     request.subscribe({
       next: () => this.router.navigate(['../..'], { relativeTo: this.route }),

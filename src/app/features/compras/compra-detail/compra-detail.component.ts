@@ -56,7 +56,6 @@ export class CompraDetailComponent implements OnInit {
 
     forkJoin({
       compra: this.api.get('compras', this.idCompra),
-      detalles: this.api.list('detalle_compras'),
       proveedores: this.api.list('proveedores'),
       sucursales: this.api.list('sucursales'),
       usuarios: this.api.list('usuarios'),
@@ -67,7 +66,9 @@ export class CompraDetailComponent implements OnInit {
         this.sucursales = data.sucursales;
         this.usuarios = data.usuarios;
         this.productos = data.productos;
-        this.patchCompra(data.compra, data.detalles.filter((item: any) => Number(item.id_compra) === this.idCompra));
+        const compra = data.compra;
+        const detalles = compra.detalles || [];
+        this.patchCompra(compra, detalles);
         this.loading = false;
       },
       error: (error) => {

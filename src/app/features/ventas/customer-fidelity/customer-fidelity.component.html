@@ -1,0 +1,100 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Fidelización de clientes</p>
+      <h1>{{ cliente?.nombres }} {{ cliente?.apellidos }}</h1>
+    </div>
+    <div class="header-actions">
+      <a mat-button routerLink="/ventas/clientes">Volver a clientes</a>
+    </div>
+  </div>
+
+  <app-loading *ngIf="loading"></app-loading>
+  <p *ngIf="error" class="error-msg">{{ error }}</p>
+
+  <ng-container *ngIf="stats">
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-icon>shopping_cart</mat-icon>
+        <strong>{{ stats.total_compras }}</strong>
+        <span>Compras totales</span>
+      </mat-card>
+      <mat-card class="stat-card">
+        <mat-icon>payments</mat-icon>
+        <strong>Bs {{ stats.total_gastado | number:'1.2-2' }}</strong>
+        <span>Total gastado</span>
+      </mat-card>
+      <mat-card class="stat-card">
+        <mat-icon>receipt</mat-icon>
+        <strong>Bs {{ stats.ticket_promedio | number:'1.2-2' }}</strong>
+        <span>Ticket promedio</span>
+      </mat-card>
+      <mat-card class="stat-card">
+        <mat-icon>schedule</mat-icon>
+        <strong>{{ stats.frecuencia_compras }}</strong>
+        <span>Frecuencia</span>
+      </mat-card>
+    </div>
+
+    <div class="detail-cards">
+      <mat-card *ngIf="stats.primera_compra">
+        <mat-icon>first_page</mat-icon>
+        <div>
+          <strong>Primera compra</strong>
+          <span>{{ stats.primera_compra | date }}</span>
+        </div>
+      </mat-card>
+      <mat-card *ngIf="stats.ultima_compra">
+        <mat-icon>last_page</mat-icon>
+        <div>
+          <strong>Ultima compra</strong>
+          <span>{{ stats.ultima_compra | date }}</span>
+        </div>
+      </mat-card>
+      <mat-card *ngIf="stats.sucursal_preferida">
+        <mat-icon>store</mat-icon>
+        <div>
+          <strong>Sucursal preferida</strong>
+          <span>{{ stats.sucursal_preferida.nombre }}</span>
+        </div>
+      </mat-card>
+      <mat-card *ngIf="stats.producto_mas_consumido">
+        <mat-icon>inventory_2</mat-icon>
+        <div>
+          <strong>Producto mas consumido</strong>
+          <span>{{ stats.producto_mas_consumido.nombre }} ({{ stats.producto_mas_consumido.total_cantidad }} unds)</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <mat-card *ngIf="stats.compras_por_sucursal?.length" class="table-card">
+      <h2>Compras por sucursal</h2>
+      <table>
+        <thead><tr><th>Sucursal</th><th>Compras</th><th>Total gastado</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of stats.compras_por_sucursal">
+            <td>{{ s.nombre }}</td>
+            <td>{{ s.cantidad_compras }}</td>
+            <td>Bs {{ s.total_gastado | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </mat-card>
+
+    <mat-card *ngIf="stats.ultimas_compras?.length" class="table-card">
+      <h2>Ultimas compras</h2>
+      <table>
+        <thead><tr><th>#</th><th>Fecha</th><th>Sucursal</th><th>Total</th><th>Pago</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let v of stats.ultimas_compras">
+            <td>{{ v.id_venta }}</td>
+            <td>{{ v.fecha_venta | date }}</td>
+            <td>{{ v.sucursal_nombre }}</td>
+            <td>Bs {{ v.total | number:'1.2-2' }}</td>
+            <td>{{ v.tipo_pago }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </mat-card>
+  </ng-container>
+</section>

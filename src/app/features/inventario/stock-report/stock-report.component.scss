@@ -1,0 +1,18 @@
+.page { display: grid; gap: 16px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h1, h2 { margin: 0; color: var(--color-text); }
+.eyebrow { margin: 0 0 4px; color: var(--color-muted); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+.panel { border-radius: 16px; box-shadow: var(--shadow-soft); border: 1px solid var(--color-border); background: var(--color-surface); }
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: start; }
+.filters mat-form-field { flex: 1; min-width: 150px; }
+.filters button { margin-top: .25rem; }
+.table-card { padding: 8px; }
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--color-border); }
+th { font-weight: 600; }
+.total-row { padding: 12px 8px 4px; text-align: right; font-size: 16px; }
+.empty { padding: 24px; color: var(--color-muted); text-align: center; }
+@media (max-width: 720px) {
+  .page-header { align-items: stretch; flex-direction: column; }
+}

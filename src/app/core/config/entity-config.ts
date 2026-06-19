@@ -1,6 +1,13 @@
 import { environment } from '../../../environments/environment';
 
-export type FieldType = 'text' | 'number' | 'date' | 'email' | 'select' | 'textarea' | 'password';
+export type FieldType =
+  | 'text'
+  | 'number'
+  | 'date'
+  | 'email'
+  | 'select'
+  | 'textarea'
+  | 'password';
 
 export interface EntityField {
   key: string;
@@ -15,7 +22,13 @@ export interface EntityField {
 export interface EntityConfig {
   key: string;
   title: string;
-  feature: 'organizacion' | 'catalogo' | 'inventario' | 'compras' | 'ventas' | 'finanzas';
+  feature:
+    | 'organizacion'
+    | 'catalogo'
+    | 'inventario'
+    | 'compras'
+    | 'ventas'
+    | 'finanzas';
   endpoint: string;
   idKey: string;
   displayKey: string;
@@ -28,82 +41,903 @@ const cuentaEstado = ['PENDIENTE', 'PAGADA', 'ANULADA'];
 const api = environment.apiBaseUrl;
 
 export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
-  sucursales: { key: 'sucursales', title: 'Sucursales', feature: 'organizacion', endpoint: `${api}/organizacion/sucursales`, idKey: 'id_sucursal', displayKey: 'nombre', fields: [
-    { key: 'nombre', label: 'Nombre', type: 'text', required: true }, { key: 'direccion', label: 'Direccion', type: 'textarea', required: true }, { key: 'ciudad', label: 'Ciudad', type: 'text', required: true }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
-  ] },
-  cargos: { key: 'cargos', title: 'Cargos', feature: 'organizacion', endpoint: `${api}/organizacion/cargos`, idKey: 'id_cargo', displayKey: 'nombre', fields: [
-    { key: 'nombre', label: 'Nombre', type: 'text', required: true }
-  ] },
-  empleados: { key: 'empleados', title: 'Empleados', feature: 'organizacion', endpoint: `${api}/organizacion/empleados`, idKey: 'id_empleado', displayKey: 'nombres', fields: [
-    { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_cargo', label: 'Cargo', type: 'select', relation: 'cargos', required: true }, { key: 'nombres', label: 'Nombres', type: 'text', required: true }, { key: 'apellidos', label: 'Apellidos', type: 'text', required: true }, { key: 'ci', label: 'CI', type: 'text', required: true }, { key: 'telefono', label: 'Telefono', type: 'text' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'fecha_ingreso', label: 'Fecha ingreso', type: 'date', required: true }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
-  ] },
-  usuarios: { key: 'usuarios', title: 'Usuarios', feature: 'organizacion', endpoint: `${api}/organizacion/usuarios`, idKey: 'id_usuario', displayKey: 'username', fields: [
-    { key: 'id_empleado', label: 'Empleado', type: 'select', relation: 'empleados', required: true }, { key: 'username', label: 'Usuario', type: 'text', required: true }, { key: 'password_hash', label: 'Password', type: 'password', required: true }, { key: 'rol', label: 'Rol', type: 'select', options: ['ADMIN', 'CAJERO', 'ALMACEN', 'GERENTE'], required: true }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
-  ] },
-  categorias: { key: 'categorias', title: 'Categorias', feature: 'catalogo', endpoint: `${api}/catalogo/categorias`, idKey: 'id_categoria', displayKey: 'nombre', fields: [
-    { key: 'nombre', label: 'Nombre', type: 'text', required: true }
-  ] },
-  unidades: { key: 'unidades', title: 'Unidades de medida', feature: 'catalogo', endpoint: `${api}/catalogo/unidades-medida`, idKey: 'id_unidad', displayKey: 'nombre', fields: [
-    { key: 'nombre', label: 'Nombre', type: 'text', required: true }, { key: 'abreviatura', label: 'Abreviatura', type: 'text', required: true }
-  ] },
-  productos: { key: 'productos', title: 'Productos', feature: 'catalogo', endpoint: `${api}/catalogo/productos`, idKey: 'id_producto', displayKey: 'nombre', fields: [
-    { key: 'id_categoria', label: 'Categoria', type: 'select', relation: 'categorias', required: true }, { key: 'id_unidad', label: 'Unidad', type: 'select', relation: 'unidades', required: true }, { key: 'codigo', label: 'Codigo', type: 'text', required: true }, { key: 'nombre', label: 'Nombre', type: 'text', required: true }, { key: 'descripcion', label: 'Descripcion', type: 'textarea' }, { key: 'precio_venta', label: 'Precio venta', type: 'number', required: true, min: 0 }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
-  ] },
-  inventarios: { key: 'inventarios', title: 'Inventario por sucursal', feature: 'inventario', endpoint: `${api}/inventario/stock`, idKey: 'id_inventario', displayKey: 'id_inventario', fields: [
-    { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true }, { key: 'total_compras', label: 'Compras', type: 'number' }, { key: 'total_ventas', label: 'Ventas', type: 'number' }, { key: 'stock_actual', label: 'Stock actual', type: 'number', required: true, min: 0 }, { key: 'stock_minimo', label: 'Stock minimo', type: 'number', required: true, min: 0 }
-  ] },
-  movimientos: { key: 'movimientos', title: 'Movimientos de inventario', feature: 'inventario', endpoint: `${api}/inventario/movimientos`, idKey: 'id_movimiento', displayKey: 'referencia', fields: [
-    { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true }, { key: 'tipo_movimiento', label: 'Tipo', type: 'select', options: ['ENTRADA', 'SALIDA', 'AJUSTE'], required: true }, { key: 'origen', label: 'Origen', type: 'text', required: true }, { key: 'cantidad', label: 'Cantidad', type: 'number', required: true, min: 1 }, { key: 'fecha_movimiento', label: 'Fecha', type: 'date', required: true }, { key: 'referencia', label: 'Referencia', type: 'text' }, { key: 'observacion', label: 'Observacion', type: 'textarea' }
-  ] },
-  proveedores: { key: 'proveedores', title: 'Proveedores', feature: 'compras', endpoint: `${api}/compras/proveedores`, idKey: 'id_proveedor', displayKey: 'razon_social', fields: [
-    { key: 'razon_social', label: 'Razon social', type: 'text', required: true }, { key: 'nit', label: 'NIT', type: 'text', required: true }, { key: 'telefono', label: 'Telefono', type: 'text' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'direccion', label: 'Direccion', type: 'textarea' }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
-  ] },
-  compras: { key: 'compras', title: 'Compras', feature: 'compras', endpoint: `${api}/compras/compras`, idKey: 'id_compra', displayKey: 'id_compra', fields: [
-    { key: 'id_proveedor', label: 'Proveedor', type: 'select', relation: 'proveedores', required: true }, { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_usuario', label: 'Usuario', type: 'select', relation: 'usuarios', required: true }, { key: 'fecha_compra', label: 'Fecha', type: 'date', required: true }, { key: 'tipo_pago', label: 'Tipo pago', type: 'select', options: tipoPago, required: true }, { key: 'subtotal', label: 'Subtotal', type: 'number', required: true, min: 0 }, { key: 'total', label: 'Total', type: 'number', required: true, min: 0 }, { key: 'estado', label: 'Estado', type: 'select', options: ['REGISTRADA', 'ANULADA'], required: true }
-  ] },
-  detalle_compras: { key: 'detalle_compras', title: 'Detalle de compra', feature: 'compras', endpoint: `${api}/compras/detalle-compras`, idKey: 'id_detalle_compra', displayKey: 'id_detalle_compra', fields: [
-    { key: 'id_compra', label: 'Compra', type: 'select', relation: 'compras', required: true }, { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true }, { key: 'cantidad', label: 'Cantidad', type: 'number', required: true, min: 1 }, { key: 'precio_compra', label: 'Precio compra', type: 'number', required: true, min: 0 }, { key: 'subtotal', label: 'Subtotal', type: 'number', required: true, min: 0 }
-  ] },
-  cxp: { key: 'cxp', title: 'Cuentas por pagar', feature: 'compras', endpoint: `${api}/compras/cuentas-por-pagar`, idKey: 'id_cxp', displayKey: 'id_cxp', fields: [
-    { key: 'id_compra', label: 'Compra', type: 'select', relation: 'compras', required: true }, { key: 'id_proveedor', label: 'Proveedor', type: 'select', relation: 'proveedores', required: true }, { key: 'monto_total', label: 'Monto total', type: 'number', required: true, min: 0 }, { key: 'monto_pagado', label: 'Monto pagado', type: 'number', required: true, min: 0 }, { key: 'saldo', label: 'Saldo', type: 'number', required: true, min: 0 }, { key: 'fecha_registro', label: 'Fecha registro', type: 'date', required: true }, { key: 'fecha_vencimiento', label: 'Fecha vencimiento', type: 'date' }, { key: 'estado', label: 'Estado', type: 'select', options: cuentaEstado, required: true }
-  ] },
-  pagos_proveedor: { key: 'pagos_proveedor', title: 'Pagos a proveedores', feature: 'compras', endpoint: `${api}/compras/pagos-proveedor`, idKey: 'id_pago_proveedor', displayKey: 'id_pago_proveedor', fields: [
-    { key: 'id_cxp', label: 'Cuenta por pagar', type: 'select', relation: 'cxp', required: true }, { key: 'fecha_pago', label: 'Fecha pago', type: 'date', required: true }, { key: 'monto', label: 'Monto', type: 'number', required: true, min: 0 }, { key: 'metodo_pago', label: 'Metodo pago', type: 'select', options: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'], required: true }, { key: 'observacion', label: 'Observacion', type: 'textarea' }
-  ] },
-  clientes: { key: 'clientes', title: 'Clientes', feature: 'ventas', endpoint: `${api}/ventas/clientes`, idKey: 'id_cliente', displayKey: 'nombres', fields: [
-    { key: 'nombres', label: 'Nombres', type: 'text', required: true }, { key: 'apellidos', label: 'Apellidos', type: 'text' }, { key: 'nit_ci', label: 'NIT/CI', type: 'text', required: true }, { key: 'telefono', label: 'Telefono', type: 'text' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'direccion', label: 'Direccion', type: 'textarea' }, { key: 'estado', label: 'Estado', type: 'select', options: estado, required: true }
-  ] },
-  ventas: { key: 'ventas', title: 'Ventas', feature: 'ventas', endpoint: `${api}/ventas/ventas`, idKey: 'id_venta', displayKey: 'id_venta', fields: [
-    { key: 'id_cliente', label: 'Cliente', type: 'select', relation: 'clientes' }, { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true }, { key: 'id_usuario', label: 'Usuario', type: 'select', relation: 'usuarios', required: true }, { key: 'fecha_venta', label: 'Fecha', type: 'date', required: true }, { key: 'tipo_pago', label: 'Tipo pago', type: 'select', options: tipoPago, required: true }, { key: 'subtotal', label: 'Subtotal', type: 'number', required: true, min: 0 }, { key: 'descuento', label: 'Descuento', type: 'number', min: 0 }, { key: 'total', label: 'Total', type: 'number', required: true, min: 0 }, { key: 'estado', label: 'Estado', type: 'select', options: ['REGISTRADA', 'ANULADA'], required: true }
-  ] },
-  detalle_ventas: { key: 'detalle_ventas', title: 'Detalle de venta', feature: 'ventas', endpoint: `${api}/ventas/detalle-ventas`, idKey: 'id_detalle_venta', displayKey: 'id_detalle_venta', fields: [
-    { key: 'id_venta', label: 'Venta', type: 'select', relation: 'ventas', required: true }, { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true }, { key: 'cantidad', label: 'Cantidad', type: 'number', required: true, min: 1 }, { key: 'precio_venta', label: 'Precio venta', type: 'number', required: true, min: 0 }, { key: 'subtotal', label: 'Subtotal', type: 'number', required: true, min: 0 }
-  ] },
-  cxc: { key: 'cxc', title: 'Cuentas por cobrar', feature: 'finanzas', endpoint: `${api}/finanzas/cuentas-por-cobrar`, idKey: 'id_cxc', displayKey: 'id_cxc', fields: [
-    { key: 'id_venta', label: 'Venta', type: 'select', relation: 'ventas', required: true }, { key: 'id_cliente', label: 'Cliente', type: 'select', relation: 'clientes', required: true }, { key: 'monto_total', label: 'Monto total', type: 'number', required: true, min: 0 }, { key: 'monto_cobrado', label: 'Monto cobrado', type: 'number', required: true, min: 0 }, { key: 'saldo', label: 'Saldo', type: 'number', required: true, min: 0 }, { key: 'fecha_registro', label: 'Fecha registro', type: 'date', required: true }, { key: 'fecha_vencimiento', label: 'Fecha vencimiento', type: 'date' }, { key: 'estado', label: 'Estado', type: 'select', options: cuentaEstado, required: true }
-  ] },
-  pagos_cliente: { key: 'pagos_cliente', title: 'Pagos de clientes', feature: 'finanzas', endpoint: `${api}/finanzas/pagos-clientes`, idKey: 'id_pago_cliente', displayKey: 'id_pago_cliente', fields: [
-    { key: 'id_cxc', label: 'Cuenta por cobrar', type: 'select', relation: 'cxc', required: true }, { key: 'fecha_pago', label: 'Fecha pago', type: 'date', required: true }, { key: 'monto', label: 'Monto', type: 'number', required: true, min: 0 }, { key: 'metodo_pago', label: 'Metodo pago', type: 'select', options: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'], required: true }, { key: 'observacion', label: 'Observacion', type: 'textarea' }
-  ] },
-  finanzas_cxp: { key: 'finanzas_cxp', title: 'Cuentas por pagar', feature: 'finanzas', endpoint: `${api}/finanzas/cuentas-por-pagar`, idKey: 'id_cxp', displayKey: 'id_cxp', fields: [
-    { key: 'id_compra', label: 'Compra', type: 'select', relation: 'compras', required: true }, { key: 'id_proveedor', label: 'Proveedor', type: 'select', relation: 'proveedores', required: true }, { key: 'monto_total', label: 'Monto total', type: 'number', required: true, min: 0 }, { key: 'monto_pagado', label: 'Monto pagado', type: 'number', required: true, min: 0 }, { key: 'saldo', label: 'Saldo', type: 'number', required: true, min: 0 }, { key: 'fecha_registro', label: 'Fecha registro', type: 'date', required: true }, { key: 'fecha_vencimiento', label: 'Fecha vencimiento', type: 'date' }, { key: 'estado', label: 'Estado', type: 'select', options: cuentaEstado, required: true }
-  ] },
-  finanzas_pagos_proveedor: { key: 'finanzas_pagos_proveedor', title: 'Pagos a proveedores', feature: 'finanzas', endpoint: `${api}/finanzas/pagos-proveedores`, idKey: 'id_pago_proveedor', displayKey: 'id_pago_proveedor', fields: [
-    { key: 'id_cxp', label: 'Cuenta por pagar', type: 'select', relation: 'finanzas_cxp', required: true }, { key: 'fecha_pago', label: 'Fecha pago', type: 'date', required: true }, { key: 'monto', label: 'Monto', type: 'number', required: true, min: 0 }, { key: 'metodo_pago', label: 'Metodo pago', type: 'select', options: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'], required: true }, { key: 'observacion', label: 'Observacion', type: 'textarea' }
-  ] },
-  facturas: { key: 'facturas', title: 'Facturas', feature: 'ventas', endpoint: `${api}/ventas/facturas`, idKey: 'id_factura', displayKey: 'numero_factura', fields: [
-    { key: 'id_venta', label: 'Venta', type: 'select', relation: 'ventas', required: true }, { key: 'numero_factura', label: 'Numero factura', type: 'text', required: true }, { key: 'fecha_emision', label: 'Fecha emision', type: 'date', required: true }, { key: 'nit_cliente', label: 'NIT cliente', type: 'text', required: true }, { key: 'razon_social_cliente', label: 'Razon social', type: 'text', required: true }, { key: 'subtotal', label: 'Subtotal', type: 'number', required: true, min: 0 }, { key: 'impuesto', label: 'Impuesto', type: 'number', required: true, min: 0 }, { key: 'total', label: 'Total', type: 'number', required: true, min: 0 }, { key: 'estado', label: 'Estado', type: 'select', options: ['EMITIDA', 'ANULADA'], required: true }
-  ] },
-  detalle_facturas: { key: 'detalle_facturas', title: 'Detalle factura', feature: 'ventas', endpoint: `${api}/ventas/detalle-facturas`, idKey: 'id_detalle_factura', displayKey: 'descripcion', fields: [
-    { key: 'id_factura', label: 'Factura', type: 'select', relation: 'facturas', required: true }, { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true }, { key: 'descripcion', label: 'Descripcion', type: 'textarea', required: true }, { key: 'cantidad', label: 'Cantidad', type: 'number', required: true, min: 1 }, { key: 'precio_unitario', label: 'Precio unitario', type: 'number', required: true, min: 0 }, { key: 'subtotal', label: 'Subtotal', type: 'number', required: true, min: 0 }
-  ] }
+  empresas: {
+    key: 'empresas',
+    title: 'Empresas',
+    feature: 'organizacion',
+    endpoint: `${api}/organizaciones/empresas`,
+    idKey: 'id_empresa',
+    displayKey: 'nombre',
+    fields: [
+      { key: 'nombre', label: 'Nombre', type: 'text', required: true },
+      { key: 'nit', label: 'NIT', type: 'text', required: true },
+      { key: 'direccion', label: 'Direccion', type: 'textarea' },
+      { key: 'telefono', label: 'Telefono', type: 'text' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'estado', label: 'Estado', type: 'select', options: estado },
+    ],
+  },
+  sucursales: {
+    key: 'sucursales',
+    title: 'Sucursales',
+    feature: 'organizacion',
+    endpoint: `${api}/organizaciones/sucursales`,
+    idKey: 'id_sucursal',
+    displayKey: 'nombre',
+    fields: [
+      { key: 'id_empresa', label: 'Empresa', type: 'select', relation: 'empresas' },
+      { key: 'nombre', label: 'Nombre', type: 'text', required: true },
+      { key: 'direccion', label: 'Direccion', type: 'textarea' },
+      { key: 'ciudad', label: 'Ciudad', type: 'text' },
+      { key: 'estado', label: 'Estado', type: 'select', options: estado },
+    ],
+  },
+  cargos: {
+    key: 'cargos',
+    title: 'Cargos',
+    feature: 'organizacion',
+    endpoint: `${api}/personas/cargos`,
+    idKey: 'id_cargo',
+    displayKey: 'nombre',
+    fields: [{ key: 'nombre', label: 'Nombre', type: 'text', required: true }],
+  },
+  empleados: {
+    key: 'empleados',
+    title: 'Empleados',
+    feature: 'organizacion',
+    endpoint: `${api}/personas/empleados`,
+    idKey: 'id_empleado',
+    displayKey: 'nombres',
+    fields: [
+      {
+        key: 'id_sucursal',
+        label: 'Sucursal',
+        type: 'select',
+        relation: 'sucursales',
+        required: true,
+      },
+      {
+        key: 'id_cargo',
+        label: 'Cargo',
+        type: 'select',
+        relation: 'cargos',
+        required: true,
+      },
+      { key: 'nombres', label: 'Nombres', type: 'text', required: true },
+      { key: 'apellidos', label: 'Apellidos', type: 'text', required: true },
+      { key: 'ci', label: 'CI', type: 'text', required: true },
+      { key: 'telefono', label: 'Telefono', type: 'text' },
+      { key: 'email', label: 'Email', type: 'email' },
+      {
+        key: 'fecha_ingreso',
+        label: 'Fecha ingreso',
+        type: 'date',
+        required: true,
+      },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: estado,
+        required: true,
+      },
+    ],
+  },
+  usuarios: {
+    key: 'usuarios',
+    title: 'Usuarios',
+    feature: 'organizacion',
+    endpoint: `${api}/personas/usuarios`,
+    idKey: 'id_usuario',
+    displayKey: 'username',
+    fields: [
+      {
+        key: 'id_empleado',
+        label: 'Empleado',
+        type: 'select',
+        relation: 'empleados',
+        required: true,
+      },
+      { key: 'username', label: 'Usuario', type: 'text', required: true },
+      {
+        key: 'password_hash',
+        label: 'Password',
+        type: 'password',
+        required: true,
+      },
+      {
+        key: 'rol',
+        label: 'Rol',
+        type: 'select',
+        options: ['ADMIN', 'CAJERO', 'ALMACEN', 'GERENTE'],
+        required: true,
+      },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: estado,
+        required: true,
+      },
+    ],
+  },
+  categorias: {
+    key: 'categorias',
+    title: 'Categorias',
+    feature: 'catalogo',
+    endpoint: `${api}/inventarios/catalogo/categorias`,
+    idKey: 'id_categoria',
+    displayKey: 'nombre',
+    fields: [{ key: 'nombre', label: 'Nombre', type: 'text', required: true }],
+  },
+  unidades: {
+    key: 'unidades',
+    title: 'Unidades de medida',
+    feature: 'catalogo',
+    endpoint: `${api}/inventarios/catalogo/unidades`,
+    idKey: 'id_unidad',
+    displayKey: 'nombre',
+    fields: [
+      { key: 'nombre', label: 'Nombre', type: 'text', required: true },
+      {
+        key: 'abreviatura',
+        label: 'Abreviatura',
+        type: 'text',
+        required: true,
+      },
+    ],
+  },
+  productos: {
+    key: 'productos',
+    title: 'Productos',
+    feature: 'catalogo',
+    endpoint: `${api}/inventarios/catalogo/productos`,
+    idKey: 'id_producto',
+    displayKey: 'nombre',
+    fields: [
+      {
+        key: 'id_categoria',
+        label: 'Categoria',
+        type: 'select',
+        relation: 'categorias',
+        required: true,
+      },
+      {
+        key: 'id_unidad',
+        label: 'Unidad',
+        type: 'select',
+        relation: 'unidades',
+        required: true,
+      },
+      { key: 'codigo', label: 'Codigo', type: 'text', required: true },
+      { key: 'nombre', label: 'Nombre', type: 'text', required: true },
+      { key: 'descripcion', label: 'Descripcion', type: 'textarea' },
+      {
+        key: 'costo',
+        label: 'Costo',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'precio_venta',
+        label: 'Precio venta',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: estado,
+        required: true,
+      },
+    ],
+  },
+  inventarios: {
+    key: 'inventarios',
+    title: 'Inventario por sucursal',
+    feature: 'inventario',
+    endpoint: `${api}/inventarios/stock`,
+    idKey: 'id_inventario',
+    displayKey: 'id_inventario',
+    fields: [
+      { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales' },
+      { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos' },
+      { key: 'stock_actual', label: 'Stock actual', type: 'number' },
+      { key: 'stock_minimo', label: 'Stock minimo', type: 'number' },
+      { key: 'costo_promedio', label: 'Costo promedio', type: 'number' },
+      { key: 'total_lotes', label: 'Total lotes', type: 'number' },
+    ],
+  },
+  lotes: {
+    key: 'lotes',
+    title: 'Lotes',
+    feature: 'inventario',
+    endpoint: `${api}/inventarios/lotes`,
+    idKey: 'id_lote',
+    displayKey: 'id_lote',
+    fields: [
+      { key: 'id_producto', label: 'Producto', type: 'select', relation: 'productos', required: true },
+      { key: 'id_sucursal', label: 'Sucursal', type: 'select', relation: 'sucursales', required: true },
+      { key: 'cantidad', label: 'Cantidad', type: 'number', required: true, min: 0 },
+      { key: 'costo_unitario', label: 'Costo unitario', type: 'number', min: 0 },
+      { key: 'precio_venta', label: 'Precio venta', type: 'number', min: 0 },
+      { key: 'origen', label: 'Origen', type: 'text' },
+      { key: 'referencia', label: 'Referencia', type: 'text' },
+      { key: 'fecha_ingreso', label: 'Fecha ingreso', type: 'date' },
+    ],
+  },
+  movimientos: {
+    key: 'movimientos',
+    title: 'Movimientos de inventario',
+    feature: 'inventario',
+    endpoint: `${api}/inventarios/movimientos`,
+    idKey: 'id_movimiento',
+    displayKey: 'referencia',
+    fields: [
+      {
+        key: 'id_sucursal',
+        label: 'Sucursal',
+        type: 'select',
+        relation: 'sucursales',
+        required: true,
+      },
+      {
+        key: 'id_producto',
+        label: 'Producto',
+        type: 'select',
+        relation: 'productos',
+        required: true,
+      },
+      {
+        key: 'tipo_movimiento',
+        label: 'Tipo',
+        type: 'select',
+        options: ['ENTRADA', 'SALIDA', 'AJUSTE'],
+        required: true,
+      },
+      { key: 'origen', label: 'Origen', type: 'text', required: true },
+      {
+        key: 'cantidad',
+        label: 'Cantidad',
+        type: 'number',
+        required: true,
+        min: 1,
+      },
+      { key: 'fecha_movimiento', label: 'Fecha', type: 'date', required: true },
+      { key: 'referencia', label: 'Referencia', type: 'text' },
+      { key: 'observacion', label: 'Observacion', type: 'textarea' },
+    ],
+  },
+  proveedores: {
+    key: 'proveedores',
+    title: 'Proveedores',
+    feature: 'compras',
+    endpoint: `${api}/personas/proveedores`,
+    idKey: 'id_proveedor',
+    displayKey: 'razon_social',
+    fields: [
+      {
+        key: 'razon_social',
+        label: 'Razon social',
+        type: 'text',
+        required: true,
+      },
+      { key: 'nit', label: 'NIT', type: 'text', required: true },
+      { key: 'telefono', label: 'Telefono', type: 'text' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'direccion', label: 'Direccion', type: 'textarea' },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: estado,
+        required: true,
+      },
+    ],
+  },
+  compras: {
+    key: 'compras',
+    title: 'Compras',
+    feature: 'compras',
+    endpoint: `${api}/compras/compras`,
+    idKey: 'id_compra',
+    displayKey: 'id_compra',
+    fields: [
+      {
+        key: 'id_proveedor',
+        label: 'Proveedor',
+        type: 'select',
+        relation: 'proveedores',
+        required: true,
+      },
+      {
+        key: 'id_sucursal',
+        label: 'Sucursal',
+        type: 'select',
+        relation: 'sucursales',
+        required: true,
+      },
+      {
+        key: 'id_usuario',
+        label: 'Usuario',
+        type: 'select',
+        relation: 'usuarios',
+        required: true,
+      },
+      { key: 'fecha_compra', label: 'Fecha', type: 'date', required: true },
+      {
+        key: 'tipo_pago',
+        label: 'Tipo pago',
+        type: 'select',
+        options: tipoPago,
+        required: true,
+      },
+      {
+        key: 'subtotal',
+        label: 'Subtotal',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      { key: 'total', label: 'Total', type: 'number', required: true, min: 0 },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: ['REGISTRADA', 'ANULADA'],
+        required: true,
+      },
+    ],
+  },
+  detalle_compras: {
+    key: 'detalle_compras',
+    title: 'Detalle de compra',
+    feature: 'compras',
+    endpoint: `${api}/compras/detalle-compras`,
+    idKey: 'id_detalle_compra',
+    displayKey: 'id_detalle_compra',
+    fields: [
+      {
+        key: 'id_compra',
+        label: 'Compra',
+        type: 'select',
+        relation: 'compras',
+        required: true,
+      },
+      {
+        key: 'id_producto',
+        label: 'Producto',
+        type: 'select',
+        relation: 'productos',
+        required: true,
+      },
+      {
+        key: 'cantidad',
+        label: 'Cantidad',
+        type: 'number',
+        required: true,
+        min: 1,
+      },
+      {
+        key: 'precio_compra',
+        label: 'Precio compra',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'subtotal',
+        label: 'Subtotal',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+    ],
+  },
+  cxp: {
+    key: 'cxp',
+    title: 'Cuentas por pagar',
+    feature: 'compras',
+    endpoint: `${api}/finanzas/cuentas-por-pagar`,
+    idKey: 'id_cxp',
+    displayKey: 'id_cxp',
+    fields: [
+      {
+        key: 'id_compra',
+        label: 'Compra',
+        type: 'select',
+        relation: 'compras',
+        required: true,
+      },
+      {
+        key: 'id_proveedor',
+        label: 'Proveedor',
+        type: 'select',
+        relation: 'proveedores',
+        required: true,
+      },
+      {
+        key: 'monto_total',
+        label: 'Monto total',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'monto_pagado',
+        label: 'Monto pagado',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      { key: 'saldo', label: 'Saldo', type: 'number', required: true, min: 0 },
+      {
+        key: 'fecha_registro',
+        label: 'Fecha registro',
+        type: 'date',
+        required: true,
+      },
+      { key: 'fecha_vencimiento', label: 'Fecha vencimiento', type: 'date' },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: cuentaEstado,
+        required: true,
+      },
+    ],
+  },
+  pagos_proveedor: {
+    key: 'pagos_proveedor',
+    title: 'Pagos a proveedores',
+    feature: 'compras',
+    endpoint: `${api}/finanzas/pagos-proveedores`,
+    idKey: 'id_pago_proveedor',
+    displayKey: 'id_pago_proveedor',
+    fields: [
+      {
+        key: 'id_cxp',
+        label: 'Cuenta por pagar',
+        type: 'select',
+        relation: 'cxp',
+        required: true,
+      },
+      { key: 'fecha_pago', label: 'Fecha pago', type: 'date', required: true },
+      { key: 'monto', label: 'Monto', type: 'number', required: true, min: 0 },
+      {
+        key: 'metodo_pago',
+        label: 'Metodo pago',
+        type: 'select',
+        options: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'],
+        required: true,
+      },
+      { key: 'observacion', label: 'Observacion', type: 'textarea' },
+    ],
+  },
+  clientes: {
+    key: 'clientes',
+    title: 'Clientes',
+    feature: 'ventas',
+    endpoint: `${api}/personas/clientes`,
+    idKey: 'id_cliente',
+    displayKey: 'nombres',
+    fields: [
+      { key: 'nombres', label: 'Nombres', type: 'text', required: true },
+      { key: 'apellidos', label: 'Apellidos', type: 'text' },
+      { key: 'nit_ci', label: 'NIT/CI', type: 'text', required: true },
+      { key: 'telefono', label: 'Telefono', type: 'text' },
+      { key: 'email', label: 'Email', type: 'email' },
+      { key: 'direccion', label: 'Direccion', type: 'textarea' },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: estado,
+        required: true,
+      },
+    ],
+  },
+  ventas: {
+    key: 'ventas',
+    title: 'Ventas',
+    feature: 'ventas',
+    endpoint: `${api}/ventas/ventas`,
+    idKey: 'id_venta',
+    displayKey: 'id_venta',
+    fields: [
+      {
+        key: 'id_cliente',
+        label: 'Cliente',
+        type: 'select',
+        relation: 'clientes',
+      },
+      {
+        key: 'id_sucursal',
+        label: 'Sucursal',
+        type: 'select',
+        relation: 'sucursales',
+        required: true,
+      },
+      {
+        key: 'id_usuario',
+        label: 'Usuario',
+        type: 'select',
+        relation: 'usuarios',
+        required: true,
+      },
+      { key: 'fecha_venta', label: 'Fecha', type: 'date', required: true },
+      {
+        key: 'tipo_pago',
+        label: 'Tipo pago',
+        type: 'select',
+        options: tipoPago,
+        required: true,
+      },
+      {
+        key: 'subtotal',
+        label: 'Subtotal',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      { key: 'descuento', label: 'Descuento', type: 'number', min: 0 },
+      { key: 'total', label: 'Total', type: 'number', required: true, min: 0 },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: ['REGISTRADA', 'ANULADA'],
+        required: true,
+      },
+    ],
+  },
+  detalle_ventas: {
+    key: 'detalle_ventas',
+    title: 'Detalle de venta',
+    feature: 'ventas',
+    endpoint: `${api}/ventas/detalle-ventas`,
+    idKey: 'id_detalle_venta',
+    displayKey: 'id_detalle_venta',
+    fields: [
+      {
+        key: 'id_venta',
+        label: 'Venta',
+        type: 'select',
+        relation: 'ventas',
+        required: true,
+      },
+      {
+        key: 'id_producto',
+        label: 'Producto',
+        type: 'select',
+        relation: 'productos',
+        required: true,
+      },
+      {
+        key: 'cantidad',
+        label: 'Cantidad',
+        type: 'number',
+        required: true,
+        min: 1,
+      },
+      {
+        key: 'precio_venta',
+        label: 'Precio venta',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'subtotal',
+        label: 'Subtotal',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+    ],
+  },
+  cxc: {
+    key: 'cxc',
+    title: 'Cuentas por cobrar',
+    feature: 'finanzas',
+    endpoint: `${api}/finanzas/cuentas-por-cobrar`,
+    idKey: 'id_cxc',
+    displayKey: 'id_cxc',
+    fields: [
+      {
+        key: 'id_venta',
+        label: 'Venta',
+        type: 'select',
+        relation: 'ventas',
+        required: true,
+      },
+      {
+        key: 'id_cliente',
+        label: 'Cliente',
+        type: 'select',
+        relation: 'clientes',
+        required: true,
+      },
+      {
+        key: 'monto_total',
+        label: 'Monto total',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'monto_cobrado',
+        label: 'Monto cobrado',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      { key: 'saldo', label: 'Saldo', type: 'number', required: true, min: 0 },
+      {
+        key: 'fecha_registro',
+        label: 'Fecha registro',
+        type: 'date',
+        required: true,
+      },
+      { key: 'fecha_vencimiento', label: 'Fecha vencimiento', type: 'date' },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: cuentaEstado,
+        required: true,
+      },
+    ],
+  },
+  pagos_cliente: {
+    key: 'pagos_cliente',
+    title: 'Pagos de clientes',
+    feature: 'finanzas',
+    endpoint: `${api}/finanzas/pagos-clientes`,
+    idKey: 'id_pago_cliente',
+    displayKey: 'id_pago_cliente',
+    fields: [
+      {
+        key: 'id_cxc',
+        label: 'Cuenta por cobrar',
+        type: 'select',
+        relation: 'cxc',
+        required: true,
+      },
+      { key: 'fecha_pago', label: 'Fecha pago', type: 'date', required: true },
+      { key: 'monto', label: 'Monto', type: 'number', required: true, min: 0 },
+      {
+        key: 'metodo_pago',
+        label: 'Metodo pago',
+        type: 'select',
+        options: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'],
+        required: true,
+      },
+      { key: 'observacion', label: 'Observacion', type: 'textarea' },
+    ],
+  },
+  finanzas_cxp: {
+    key: 'finanzas_cxp',
+    title: 'Cuentas por pagar',
+    feature: 'finanzas',
+    endpoint: `${api}/finanzas/cuentas-por-pagar`,
+    idKey: 'id_cxp',
+    displayKey: 'id_cxp',
+    fields: [
+      {
+        key: 'id_compra',
+        label: 'Compra',
+        type: 'select',
+        relation: 'compras',
+        required: true,
+      },
+      {
+        key: 'id_proveedor',
+        label: 'Proveedor',
+        type: 'select',
+        relation: 'proveedores',
+        required: true,
+      },
+      {
+        key: 'monto_total',
+        label: 'Monto total',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'monto_pagado',
+        label: 'Monto pagado',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      { key: 'saldo', label: 'Saldo', type: 'number', required: true, min: 0 },
+      {
+        key: 'fecha_registro',
+        label: 'Fecha registro',
+        type: 'date',
+        required: true,
+      },
+      { key: 'fecha_vencimiento', label: 'Fecha vencimiento', type: 'date' },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: cuentaEstado,
+        required: true,
+      },
+    ],
+  },
+  finanzas_pagos_proveedor: {
+    key: 'finanzas_pagos_proveedor',
+    title: 'Pagos a proveedores',
+    feature: 'finanzas',
+    endpoint: `${api}/finanzas/pagos-proveedores`,
+    idKey: 'id_pago_proveedor',
+    displayKey: 'id_pago_proveedor',
+    fields: [
+      {
+        key: 'id_cxp',
+        label: 'Cuenta por pagar',
+        type: 'select',
+        relation: 'finanzas_cxp',
+        required: true,
+      },
+      { key: 'fecha_pago', label: 'Fecha pago', type: 'date', required: true },
+      { key: 'monto', label: 'Monto', type: 'number', required: true, min: 0 },
+      {
+        key: 'metodo_pago',
+        label: 'Metodo pago',
+        type: 'select',
+        options: ['EFECTIVO', 'TRANSFERENCIA', 'TARJETA'],
+        required: true,
+      },
+      { key: 'observacion', label: 'Observacion', type: 'textarea' },
+    ],
+  },
+  facturas: {
+    key: 'facturas',
+    title: 'Facturas',
+    feature: 'ventas',
+    endpoint: `${api}/ventas/facturas`,
+    idKey: 'id_factura',
+    displayKey: 'numero_factura',
+    fields: [
+      {
+        key: 'id_venta',
+        label: 'Venta',
+        type: 'select',
+        relation: 'ventas',
+        required: true,
+      },
+      {
+        key: 'numero_factura',
+        label: 'Numero factura',
+        type: 'text',
+        required: true,
+      },
+      {
+        key: 'fecha_emision',
+        label: 'Fecha emision',
+        type: 'date',
+        required: true,
+      },
+      {
+        key: 'nit_cliente',
+        label: 'NIT cliente',
+        type: 'text',
+        required: true,
+      },
+      {
+        key: 'razon_social_cliente',
+        label: 'Razon social',
+        type: 'text',
+        required: true,
+      },
+      {
+        key: 'subtotal',
+        label: 'Subtotal',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'impuesto',
+        label: 'Impuesto',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      { key: 'total', label: 'Total', type: 'number', required: true, min: 0 },
+      {
+        key: 'estado',
+        label: 'Estado',
+        type: 'select',
+        options: ['EMITIDA', 'ANULADA'],
+        required: true,
+      },
+    ],
+  },
+  detalle_facturas: {
+    key: 'detalle_facturas',
+    title: 'Detalle factura',
+    feature: 'ventas',
+    endpoint: `${api}/ventas/detalle-facturas`,
+    idKey: 'id_detalle_factura',
+    displayKey: 'descripcion',
+    fields: [
+      {
+        key: 'id_factura',
+        label: 'Factura',
+        type: 'select',
+        relation: 'facturas',
+        required: true,
+      },
+      {
+        key: 'id_producto',
+        label: 'Producto',
+        type: 'select',
+        relation: 'productos',
+        required: true,
+      },
+      {
+        key: 'descripcion',
+        label: 'Descripcion',
+        type: 'textarea',
+        required: true,
+      },
+      {
+        key: 'cantidad',
+        label: 'Cantidad',
+        type: 'number',
+        required: true,
+        min: 1,
+      },
+      {
+        key: 'precio_unitario',
+        label: 'Precio unitario',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+      {
+        key: 'subtotal',
+        label: 'Subtotal',
+        type: 'number',
+        required: true,
+        min: 0,
+      },
+    ],
+  },
 };
 
 export const FEATURE_ENTITIES = {
-  organizacion: ['sucursales', 'cargos', 'empleados', 'usuarios'],
+  organizacion: ['empresas', 'sucursales', 'cargos', 'empleados', 'usuarios'],
   catalogo: ['categorias', 'unidades', 'productos'],
-  inventario: ['inventarios', 'movimientos'],
-  compras: ['proveedores', 'compras', 'detalle_compras', 'cxp', 'pagos_proveedor'],
-  ventas: ['clientes', 'ventas', 'detalle_ventas', 'facturas', 'detalle_facturas'],
-  finanzas: ['cxc', 'pagos_cliente', 'finanzas_cxp', 'finanzas_pagos_proveedor']
+  inventario: ['inventarios', 'movimientos', 'lotes'],
+  compras: [
+    'proveedores',
+    'compras',
+    'detalle_compras',
+    'cxp',
+    'pagos_proveedor',
+  ],
+  ventas: [
+    'clientes',
+    'ventas',
+    'detalle_ventas',
+    'facturas',
+    'detalle_facturas',
+  ],
+  finanzas: [
+    'cxc',
+    'pagos_cliente',
+    'finanzas_cxp',
+    'finanzas_pagos_proveedor',
+  ],
+  reportes: ['ingresos'],
 } as const;

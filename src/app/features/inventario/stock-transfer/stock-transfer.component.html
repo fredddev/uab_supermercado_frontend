@@ -1,0 +1,64 @@
+<section class="page">
+  <div class="page-header">
+    <h1>Transferir stock</h1>
+    <a mat-button routerLink="/inventario/inventarios">Volver</a>
+  </div>
+  <app-error-message *ngIf="error" [message]="error"></app-error-message>
+
+  <ng-container *ngIf="!success; else done">
+    <mat-card class="panel">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+        <div class="grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Sucursal origen</mat-label>
+            <mat-select formControlName="id_sucursal_origen">
+              <mat-option *ngFor="let s of sucursales" [value]="s.id_sucursal">{{ s.nombre }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Sucursal destino</mat-label>
+            <mat-select formControlName="id_sucursal_destino">
+              <mat-option *ngFor="let s of sucursales" [value]="s.id_sucursal">{{ s.nombre }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <h2>Productos a transferir</h2>
+        <div formArrayName="productos" class="detalles">
+          <div *ngFor="let prod of productosArray.controls; let i = index" [formGroupName]="i" class="detalle-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Producto</mat-label>
+              <mat-select formControlName="id_producto">
+                <mat-option *ngFor="let item of productos" [value]="item.id_producto">{{ item.nombre }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Cantidad</mat-label>
+              <input matInput type="number" formControlName="cantidad">
+            </mat-form-field>
+            <button mat-icon-button color="warn" type="button" (click)="removeProducto(i)" [disabled]="productosArray.length === 1">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+        <button mat-stroked-button type="button" (click)="addProducto()"><mat-icon>add</mat-icon>Agregar producto</button>
+
+        <div class="actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving">{{ saving ? 'Transferiendo...' : 'Transferir stock' }}</button>
+        </div>
+      </form>
+    </mat-card>
+  </ng-container>
+
+  <ng-template #done>
+    <mat-card class="panel success-card">
+      <mat-icon class="success-icon">check_circle</mat-icon>
+      <h2>Transferencia exitosa</h2>
+      <p>Los productos se han transferido correctamente entre sucursales.</p>
+      <div class="actions">
+        <a mat-flat-button color="primary" routerLink="/inventario/inventarios">Ver inventario</a>
+        <a mat-button (click)="success = false; productosArray.clear(); addProducto()">Nueva transferencia</a>
+      </div>
+    </mat-card>
+  </ng-template>
+</section>

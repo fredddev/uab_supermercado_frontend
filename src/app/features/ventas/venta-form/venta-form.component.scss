@@ -8,6 +8,12 @@ h1, h2 { margin: 0; color: var(--color-text); }
 .detalle-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; align-items: center; }
 .total { display: flex; justify-content: flex-end; gap: 24px; font-size: 18px; color: var(--color-text); }
 .actions { display: flex; justify-content: flex-end; }
+.success-card { text-align: center; padding: 2rem;
+  .success-icon { font-size: 3rem; width: 3rem; height: 3rem; color: var(--mat-sys-primary); margin-bottom: .5rem; }
+  h2 { margin-bottom: .5rem; }
+  p { margin-bottom: 1.5rem; font-size: 1.1rem; }
+  .actions { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+}
 @media (max-width: 900px) { .grid, .detalle-row { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
   .page-header { align-items: flex-start; flex-direction: column; gap: 8px; }

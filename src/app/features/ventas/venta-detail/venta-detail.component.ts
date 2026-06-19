@@ -18,7 +18,7 @@ import { LoadingComponent } from '../../../shared/components/loading/loading.com
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSelectModule, ErrorMessageComponent, LoadingComponent],
   templateUrl: './venta-detail.component.html',
-  styleUrl: './venta-detail.component.scss'
+  styleUrl: './venta-detail.component.scss',
 })
 export class VentaDetailComponent implements OnInit {
   mode: 'detail' | 'edit' = 'detail';
@@ -30,6 +30,9 @@ export class VentaDetailComponent implements OnInit {
   sucursales: any[] = [];
   usuarios: any[] = [];
   productos: any[] = [];
+  venta: any = null;
+  factura: any = null;
+  detallesVenta: any[] = [];
 
   form = this.fb.group({
     id_cliente: [''],
@@ -39,7 +42,7 @@ export class VentaDetailComponent implements OnInit {
     tipo_pago: ['CONTADO', Validators.required],
     descuento: [0, [Validators.min(0)]],
     estado: ['REGISTRADA', Validators.required],
-    detalles: this.fb.array([])
+    detalles: this.fb.array([]),
   });
 
   constructor(private route: ActivatedRoute, private router: Router, private fb: FormBuilder, private api: EntityApiService) {}
@@ -56,24 +59,26 @@ export class VentaDetailComponent implements OnInit {
 
     forkJoin({
       venta: this.api.get('ventas', this.idVenta),
-      detalles: this.api.list('detalle_ventas'),
       clientes: this.api.list('clientes'),
       sucursales: this.api.list('sucursales'),
       usuarios: this.api.list('usuarios'),
-      productos: this.api.list('productos')
+      productos: this.api.list('productos'),
     }).subscribe({
       next: (data: any) => {
+        this.venta = data.venta;
         this.clientes = data.clientes;
         this.sucursales = data.sucursales;
         this.usuarios = data.usuarios;
         this.productos = data.productos;
-        this.patchVenta(data.venta, data.detalles.filter((item: any) => Number(item.id_venta) === this.idVenta));
+        this.factura = data.venta.factura || null;
+        this.detallesVenta = data.venta.detalle_ventas || [];
+        this.patchVenta(data.venta, this.detallesVenta);
         this.loading = false;
       },
       error: (error) => {
         this.error = error.message || 'No se pudo cargar la venta';
         this.loading = false;
-      }
+      },
     });
   }
 
@@ -91,7 +96,7 @@ export class VentaDetailComponent implements OnInit {
       id_producto: [detalle?.id_producto || '', Validators.required],
       cantidad: [detalle?.cantidad || 1, [Validators.required, Validators.min(1)]],
       precio_venta: [detalle?.precio_venta || 0, [Validators.required, Validators.min(0)]],
-      subtotal: [{ value: detalle?.subtotal || 0, disabled: true }]
+      subtotal: [{ value: detalle?.subtotal || 0, disabled: true }],
     });
 
     group.get('id_producto')?.valueChanges.subscribe((id) => {
@@ -108,6 +113,13 @@ export class VentaDetailComponent implements OnInit {
     this.detalles.removeAt(index);
   }
 
+  downloadPdf(): void {
+    this.api.getInvoicePdf(this.idVenta).subscribe((blob) => {
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    });
+  }
+
   submit(): void {
     if (this.form.invalid || this.detalles.length === 0) {
       this.form.markAllAsTouched();
@@ -122,7 +134,7 @@ export class VentaDetailComponent implements OnInit {
       error: (error) => {
         this.error = error.message || 'No se pudo actualizar la venta';
         this.saving = false;
-      }
+      },
     });
   }
 

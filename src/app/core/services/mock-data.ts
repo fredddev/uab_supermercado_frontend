@@ -1,9 +1,12 @@
 export type MockDatabase = Record<string, any[]>;
 
 export const MOCK_DATA: MockDatabase = {
+  empresas: [
+    { id_empresa: 1, nombre: 'Supermercado UAB', nit: '1020304012', direccion: 'Av. Principal 123', telefono: '3330000', email: 'info@uab.test', estado: 'ACTIVO' },
+  ],
   sucursales: [
-    { id_sucursal: 1, nombre: 'Sucursal Central', direccion: 'Av. Principal 123', ciudad: 'Santa Cruz', estado: 'ACTIVO' },
-    { id_sucursal: 2, nombre: 'Sucursal Norte', direccion: 'Av. Banzer km 6', ciudad: 'Santa Cruz', estado: 'ACTIVO' }
+    { id_sucursal: 1, id_empresa: 1, nombre: 'Sucursal Central', direccion: 'Av. Principal 123', ciudad: 'Santa Cruz', estado: 'ACTIVO' },
+    { id_sucursal: 2, id_empresa: 1, nombre: 'Sucursal Norte', direccion: 'Av. Banzer km 6', ciudad: 'Santa Cruz', estado: 'ACTIVO' }
   ],
   cargos: [
     { id_cargo: 1, nombre: 'Administrador' },
@@ -29,9 +32,9 @@ export const MOCK_DATA: MockDatabase = {
     { id_unidad: 3, nombre: 'Litro', abreviatura: 'lt' }
   ],
   productos: [
-    { id_producto: 1, id_categoria: 1, id_unidad: 3, codigo: 'BEB-001', nombre: 'Agua mineral 2L', descripcion: 'Botella de agua sin gas', precio_venta: 8.5, estado: 'ACTIVO' },
-    { id_producto: 2, id_categoria: 2, id_unidad: 2, codigo: 'ABA-001', nombre: 'Arroz superior', descripcion: 'Arroz por kilo', precio_venta: 7, estado: 'ACTIVO' },
-    { id_producto: 3, id_categoria: 3, id_unidad: 1, codigo: 'LIM-001', nombre: 'Detergente 500g', descripcion: 'Detergente en polvo', precio_venta: 12, estado: 'ACTIVO' }
+    { id_producto: 1, id_categoria: 1, id_unidad: 3, codigo: 'BEB-001', nombre: 'Agua mineral 2L', descripcion: 'Botella de agua sin gas', costo: 5, precio_venta: 8.5, estado: 'ACTIVO' },
+    { id_producto: 2, id_categoria: 2, id_unidad: 2, codigo: 'ABA-001', nombre: 'Arroz superior', descripcion: 'Arroz por kilo', costo: 5.5, precio_venta: 7, estado: 'ACTIVO' },
+    { id_producto: 3, id_categoria: 3, id_unidad: 1, codigo: 'LIM-001', nombre: 'Detergente 500g', descripcion: 'Detergente en polvo', costo: 8, precio_venta: 12, estado: 'ACTIVO' }
   ],
   inventarios: [
     { id_inventario: 1, id_sucursal: 1, id_producto: 1, stock_actual: 50, stock_minimo: 10 },

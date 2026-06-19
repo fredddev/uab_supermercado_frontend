@@ -1,0 +1,76 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Reportes</p>
+      <h1>Reporte de stock</h1>
+    </div>
+    <div class="header-actions">
+      <a mat-button routerLink="/inventario/inventarios">Volver</a>
+    </div>
+  </div>
+
+  <mat-card class="panel">
+    <form [formGroup]="form" (ngSubmit)="loadReport()" class="form">
+      <div class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Empresa</mat-label>
+          <mat-select formControlName="id_empresa">
+            <mat-option value="">Todas</mat-option>
+            <mat-option *ngFor="let e of empresas" [value]="e.id_empresa">{{ e.nombre }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Producto</mat-label>
+          <mat-select formControlName="id_producto">
+            <mat-option value="">Todos</mat-option>
+            <mat-option *ngFor="let p of productos" [value]="p.id_producto">{{ p.nombre }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="submit">
+          <mat-icon>search</mat-icon>
+          Generar
+        </button>
+        <button mat-stroked-button type="button" (click)="downloadPdf()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          PDF
+        </button>
+      </div>
+    </form>
+  </mat-card>
+
+  <app-error-message *ngIf="error" [message]="error"></app-error-message>
+  <app-loading *ngIf="loading"></app-loading>
+
+  <mat-card *ngIf="!loading && report.length" class="panel table-card">
+    <h2>Existencias por sucursal</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Sucursal</th>
+            <th>Producto</th>
+            <th>Stock actual</th>
+            <th>Stock minimo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of report">
+            <td>{{ row.empresa_nombre || row.empresa || '-' }}</td>
+            <td>{{ row.sucursal_nombre || row.sucursal || '-' }}</td>
+            <td>{{ productoNombre(row.id_producto) }}</td>
+            <td>{{ row.stock_actual }}</td>
+            <td>{{ row.stock_minimo }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="total-row">
+      <strong>Total stock:</strong> {{ totalStock() }}
+    </div>
+  </mat-card>
+
+  <div *ngIf="!loading && report.length === 0 && !error" class="empty">
+    Seleccione filtros y presione Generar para ver el reporte.
+  </div>
+</section>
